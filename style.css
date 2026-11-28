@@ -3774,3 +3774,48 @@ body.view-fortune .shell > #morsCupLeague{display:none!important}
   .character-option>.character-avatar[data-character="goat"]{width:76px!important;height:76px!important;flex-basis:76px!important}
   .character-option>.character-avatar[data-character="llama"]{width:88px!important;height:88px!important;flex-basis:88px!important}
 }
+
+/* MORŚCIELEC — poprawiony rozmiar reakcji Morścisława po błędach.
+   Nadpisuje wcześniejszą regułę, która rozciągała każdą pozę na całą planszę. */
+html body.view-hangman .hangman-scene{
+  width:min(100%,760px)!important;
+  height:auto!important;
+  aspect-ratio:2048 / 1342!important;
+  position:relative!important;
+  overflow:hidden!important;
+}
+html body.view-hangman .hangman-scene .hangman-walrus{
+  position:absolute!important;
+  left:50%!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:8%!important;
+  inset-inline:auto!important;
+  width:auto!important;
+  height:48%!important;
+  max-width:36%!important;
+  max-height:260px!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+  transform:translateX(-50%)!important;
+  clip-path:none!important;
+}
+html body.view-hangman .hangman-scene .hangman-walrus.mors-react{
+  animation:morsWrongGuessCompact .38s cubic-bezier(.2,.8,.2,1)!important;
+}
+@keyframes morsWrongGuessCompact{
+  0%{transform:translateX(-50%) rotate(0) scale(1)}
+  22%{transform:translateX(calc(-50% - 5px)) rotate(-4deg) scale(1.025)}
+  48%{transform:translateX(calc(-50% + 4px)) rotate(3deg) scale(.99)}
+  72%{transform:translateX(calc(-50% - 2px)) rotate(-1deg)}
+  100%{transform:translateX(-50%) rotate(0) scale(1)}
+}
+@media(max-width:520px){
+  html body.view-hangman .hangman-scene .hangman-walrus{
+    height:44%!important;
+    max-width:48%!important;
+    max-height:175px!important;
+    bottom:9%!important;
+  }
+}
+
