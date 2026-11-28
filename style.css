@@ -3790,7 +3790,8 @@ html body.view-hangman .hangman-scene .hangman-walrus{
   right:auto!important;
   top:auto!important;
   bottom:8%!important;
-  inset-inline:auto!important;
+  inset-inline-start:50%!important;
+  inset-inline-end:auto!important;
   width:auto!important;
   height:48%!important;
   max-width:36%!important;
