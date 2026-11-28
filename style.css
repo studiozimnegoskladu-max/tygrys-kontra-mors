@@ -3820,3 +3820,16 @@ html body.view-hangman .hangman-scene .hangman-walrus.mors-react{
   }
 }
 
+
+
+/* Morściec — czytelna karta wyniku i niezawodne udostępnianie */
+.hangman-share-card{max-width:520px!important}
+.hangman-share-status{display:inline-block;margin:12px auto;padding:9px 16px;background:#ffe600;border:2px solid #211f20;font-weight:950;letter-spacing:.06em;transform:rotate(-1deg)}
+.hangman-share-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.hangman-share-stats>div{display:flex;flex-direction:column;gap:4px;padding:16px 8px;background:#f2f0e9;border:2px solid #211f20;box-shadow:4px 4px 0 #e6007e}
+.hangman-share-stats strong{font-size:clamp(28px,7vw,42px);font-weight:1000;line-height:1}
+.hangman-share-stats span{font-size:11px;font-weight:900;letter-spacing:.08em}
+.hangman-share-quip{margin:10px 0 16px!important}
+.hangman-share-card .hangman-share-copy,.hangman-share-card .hangman-share-native{display:block;width:100%;margin:8px 0}
+.hangman-share-feedback{min-height:1.4em;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+@media(max-width:520px){.hangman-share-card{padding:22px 12px 14px!important}.hangman-share-stats{gap:8px}.hangman-share-stats>div{padding:12px 5px}}

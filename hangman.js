@@ -118,11 +118,34 @@
     render();
   }
   $('hangmanNew')?.addEventListener('click',()=>newRound(false));
-  $('hangmanShare')?.addEventListener('click',async()=>{
+  function showHangmanShare(){
+    const old=document.getElementById('hangmanShareResult');if(old)old.remove();
     const won=finished&&[...answer].every(ch=>ch===' '||used.has(ch));
-    const text='MORŚCIELec · URZĄD ZAMARZNIĘTEJ LITERY · '+(won?'HASŁO ODGADNIĘTE!':'MOJA RUNDA')+'\nAwarie: '+mistakes+'/7 · Rozwiązane hasła: '+solved+'\nWszystko jest pod kontrolą. Oprócz tego, co nie jest.\nZagraj w Kółko, Krzyżyk i Dwa Promile Absurdu: https://studiozimnegoskladu-max.github.io/tygrys-kontra-mors/';
-    try{if(navigator.share)await navigator.share({title:'MORŚCIELec — Urząd Zamarzniętej Litery',text});else{await navigator.clipboard.writeText(text);$('hangmanFeedback').textContent='Wynik skopiowany. Roznoś absurd po świecie!';}}catch(e){if(e.name!=='AbortError')$('hangmanFeedback').textContent='Nie udało się udostępnić wyniku. Urząd przyjmuje skargi w środy.';}
-  });
+    const status=won?'HASŁO ODGADNIĘTE!':finished?'RUNDA ZAKOŃCZONA':'RUNDA W TOKU';
+    const shareText='MORŚCIELec · URZĄD ZAMARZNIĘTEJ LITERY\\n'+status+'\\nAwarie: '+mistakes+'/7 · Rozwiązane hasła: '+solved+'\\nMorścisław twierdzi, że wszystko było pod kontrolą.\\nZagraj: https://studiozimnegoskladu-max.github.io/tygrys-kontra-mors/';
+    const overlay=document.createElement('div');overlay.id='hangmanShareResult';overlay.className='hangman-reward-overlay';
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Twój wynik w Morścielcu');
+    overlay.innerHTML='<div class="hangman-reward-card hangman-share-card"><button type="button" class="hangman-reward-close" aria-label="Zamknij">×</button><p class="hangman-reward-kicker">URZĄD ZAMARZNIĘTEJ LITERY</p><h2>TWÓJ WYNIK! 🏆</h2><div class="hangman-share-status">'+status+'</div><div class="hangman-share-stats"><div><strong>'+mistakes+'/7</strong><span>AWARIE</span></div><div><strong>'+solved+'</strong><span>ROZWIĄZANE HASŁA</span></div></div><p class="hangman-share-quip">Morścisław potwierdza: wynik jest oficjalny. Pieczątka zamarzła.</p><button type="button" class="btn btn-yellow hangman-share-copy">KOPIUJ WYNIK</button><button type="button" class="btn btn-facebook hangman-share-native">UDOSTĘPNIJ…</button><p class="hangman-share-feedback" aria-live="polite"></p></div>';
+    document.body.appendChild(overlay);
+    const close=()=>overlay.remove();
+    const feedback=overlay.querySelector('.hangman-share-feedback');
+    const copy=async()=>{
+      try{
+        if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(shareText);
+        else{const area=document.createElement('textarea');area.value=shareText;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');}
+        feedback.textContent='Wynik skopiowany! Wklej go na Facebooku lub w Messengerze.';
+      }catch(e){feedback.textContent='Nie udało się skopiować. Zaznacz i skopiuj wynik ręcznie: '+shareText;}
+    };
+    overlay.querySelector('.hangman-reward-close')?.addEventListener('click',close);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+    overlay.querySelector('.hangman-share-copy')?.addEventListener('click',copy);
+    overlay.querySelector('.hangman-share-native')?.addEventListener('click',async()=>{
+      try{if(navigator.share)await navigator.share({title:'MORŚCIELec — mój wynik',text:shareText,url:'https://studiozimnegoskladu-max.github.io/tygrys-kontra-mors/'});
+      else await copy();}
+      catch(e){if(e.name!=='AbortError')feedback.textContent='Udostępnianie nie jest dostępne w tej przeglądarce. Użyj przycisku „KOPIUJ WYNIK”.';}
+    });
+  }
+  $('hangmanShare')?.addEventListener('click',showHangmanShare);
   document.addEventListener('keydown',e=>{if(!document.getElementById('hangmanPanel')?.getClientRects().length)return;const key=e.key.toLocaleUpperCase('pl-PL');if(letters.includes(key))guess(key)});
   newRound(true);
 })();
