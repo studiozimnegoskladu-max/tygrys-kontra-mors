@@ -3833,3 +3833,20 @@ html body.view-hangman .hangman-scene .hangman-walrus.mors-react{
 .hangman-share-card .hangman-share-copy,.hangman-share-card .hangman-share-native{display:block;width:100%;margin:8px 0}
 .hangman-share-feedback{min-height:1.4em;font-size:13px;font-weight:800;overflow-wrap:anywhere}
 @media(max-width:520px){.hangman-share-card{padding:22px 12px 14px!important}.hangman-share-stats{gap:8px}.hangman-share-stats>div{padding:12px 5px}}
+
+/* 28.11.2026 — twarde rozdzielenie Morścielca od Strefy Morścisława */
+html body.view-mors-zone #setup > #hangmanPanel,
+html body.view-soccer #setup > #hangmanPanel,
+html body.view-fortune #setup > #hangmanPanel{
+  display:none!important;
+  visibility:hidden!important;
+}
+html body.view-mors-zone #setup > .mors-zone-drawer{
+  display:block!important;
+  visibility:visible!important;
+}
+html body.view-hangman #setup > #hangmanPanel{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
