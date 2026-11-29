@@ -3850,3 +3850,13 @@ html body.view-hangman #setup > #hangmanPanel{
   visibility:visible!important;
   opacity:1!important;
 }
+
+
+/* 29.11.2026 — Morścielec nie należy do Strefy Morścisława */
+html body.view-mors-zone #hangmanPanel,
+html body.view-mors-zone .hangman-panel{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
