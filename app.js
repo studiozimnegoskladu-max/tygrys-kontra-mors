@@ -659,26 +659,62 @@
       audioContext.resume().catch(err=>console.warn('Nie udało się wznowić audio:',err));
     }
   });
-  // Oryginalne, generowane w przeglądarce efekty postaci — bez zewnętrznych plików.
+  // Efekty dźwiękowe gry — pliki WAV z katalogu assets.
   let lastAnimalAudio=[];
+  const iceSfx={
+    single:'assets/01_KRZYZYK_pojedyncze_pekniecie.wav',
+    long:'assets/02_KRZYZYK_dlugie_trzaskniecie.wav',
+    series:'assets/03_KRZYZYK_seria_pekniec.wav',
+    spread:'assets/04_KRA_rozchodzenie_sie_lodu.wav',
+    victory:'assets/05_WYGRANA_potezne_pekniecie.wav'
+  };
+  let iceMoveCount=0;
+  function playIceFile(key,delay=0,volume=.88){
+    if(!soundOn||!iceSfx[key])return;
+    const run=()=>{
+      if(!soundOn)return;
+      try{
+        const audio=new Audio(iceSfx[key]);
+        audio.preload='auto';
+        audio.volume=volume;
+        lastAnimalAudio.push(audio);
+        audio.addEventListener('ended',()=>{lastAnimalAudio=lastAnimalAudio.filter(item=>item!==audio)},{once:true});
+        const promise=audio.play();
+        if(promise?.catch)promise.catch(err=>console.warn('Nie udało się odtworzyć efektu '+key+':',err));
+      }catch(err){console.warn('Nie udało się przygotować efektu '+key+':',err);}
+    };
+    if(delay>0)setTimeout(run,delay);else run();
+  }
+  function playIceVictory(){
+    if(!soundOn)return;
+    // Finał: seria pęknięć, rozchodzenie się lodu i mocny trzask.
+    playIceFile('series',0,.78);
+    playIceFile('spread',360,.9);
+    playIceFile('victory',850,1);
+  }
   function soundAnimal(animal='tiger',celebration=false){
     if(!soundOn||animal==='draw')return;
+    if(celebration){playIceVictory();return;}
+    if(animal==='tiger'){
+      // Krzyżyk — naprzemiennie pojedyncze i dłuższe pęknięcie lodu.
+      iceMoveCount++;
+      playIceFile(iceMoveCount%3===0?'long':'single',0,.82);
+      return;
+    }
+    // Kółko / Morścisław — zachowujemy dotychczasowy, charakterystyczny efekt płetwy.
     try{
       const AudioCtx=window.AudioContext||window.webkitAudioContext;
       if(!AudioCtx)return;
       audioContext=audioContext||new AudioCtx();
       if(audioContext.state==='suspended')audioContext.resume();
-      // Ucinamy poprzedni efekt, aby odgłosy ruchów nie nakładały się.
-      lastAnimalAudio.forEach(node=>{try{node.stop?.();node.disconnect?.()}catch{}});
+      lastAnimalAudio.forEach(node=>{try{node.stop?.();node.disconnect?.();node.pause?.()}catch{}});
       lastAnimalAudio=[];
       const now=audioContext.currentTime;
       const master=audioContext.createGain();
-      master.gain.setValueAtTime(celebration?.22:.16,now);
+      master.gain.setValueAtTime(.16,now);
       master.connect(audioContext.destination);
       const addVoice=(wave,from,to,start,duration,filterType='lowpass',cutoff=1800)=>{
-        const osc=audioContext.createOscillator();
-        const filter=audioContext.createBiquadFilter();
-        const amp=audioContext.createGain();
+        const osc=audioContext.createOscillator(),filter=audioContext.createBiquadFilter(),amp=audioContext.createGain();
         osc.type=wave;filter.type=filterType;filter.frequency.setValueAtTime(cutoff,now+start);
         osc.frequency.setValueAtTime(from,now+start);
         osc.frequency.exponentialRampToValueAtTime(Math.max(35,to),now+start+duration*.72);
@@ -689,26 +725,12 @@
         osc.start(now+start);osc.stop(now+start+duration+.02);
         lastAnimalAudio.push(osc,filter,amp);
       };
-      if(animal==='mors'){
-        // Mors: piskliwy, przerysowany wrzask — trzy krótkie, falujące „iiii-ła!”.
-        addVoice('sawtooth',1250,2050,0,.22,'bandpass',2100);
-        addVoice('sine',1750,1050,.19,.28,'bandpass',1900);
-        addVoice('sawtooth',1450,2250,.52,.25,'bandpass',2400);
-        addVoice('sine',2100,1250,.75,.34,'bandpass',2200);
-        addVoice('triangle',900,1500,1.12,.32,'bandpass',1700);
-      }else{
-        // Hrabia: głupkowaty, ludzki okrzyk „HA-ŁO?!” zamiast zwierzęcego ryku.
-        addVoice('sawtooth',185,125,.0,.32,'bandpass',850);
-        addVoice('triangle',390,240,.0,.3,'bandpass',1250);
-        addVoice('sawtooth',145,95,.38,.48,'bandpass',720);
-        addVoice('triangle',310,170,.38,.45,'bandpass',1050);
-        addVoice('sine',520,260,.72,.18,'lowpass',1000);
-      }
-      const total=animal==='mors'?1.55:1.05;
-      master.gain.setValueAtTime(celebration?.22:.16,now);
-      master.gain.setValueAtTime(.0001,now+total);
-      setTimeout(()=>{lastAnimalAudio.forEach(node=>{try{node.disconnect?.()}catch{}});lastAnimalAudio=[];try{master.disconnect()}catch{}},(total+.2)*1000);
-    }catch(err){console.warn('Nie udało się uruchomić odgłosu postaci:',err);}
+      // Krótki, komiczny chlupot / klapnięcie płetwą Morścisława.
+      addVoice('sawtooth',1250,2050,0,.22,'bandpass',2100);
+      addVoice('sine',1750,1050,.19,.28,'bandpass',1900);
+      addVoice('triangle',900,1500,.52,.32,'bandpass',1700);
+      setTimeout(()=>{lastAnimalAudio.forEach(node=>{try{node.disconnect?.()}catch{}});lastAnimalAudio=[];try{master.disconnect()}catch{}},1100);
+    }catch(err){console.warn('Nie udało się uruchomić odgłosu Morścisława:',err);}
   }
   function sound(freq=440,duration=.09){if(!soundOn)return;try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;audioContext=audioContext||new AudioCtx();if(audioContext.state==='suspended')audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(audioContext.destination);g.gain.setValueAtTime(.0001,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.08,audioContext.currentTime+.015);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);o.start();o.stop(audioContext.currentTime+duration)}catch(err){console.warn('Nie udało się odtworzyć dźwięku:',err)}}
   function updateSoundButton(){const b=$('soundBtn');if(b){b.textContent=soundOn?'🔊 DŹWIĘK: WŁ.':'🔇 DŹWIĘK: WYŁ.';b.setAttribute('aria-pressed',String(soundOn));}const m=$('musicBtn');if(m){m.textContent=musicOn?'🎵 MUZYKA: WŁ.':'🎵 MUZYKA: WYŁ.';m.setAttribute('aria-pressed',String(musicOn));}}
