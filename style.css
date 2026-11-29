@@ -3862,15 +3862,15 @@ html body.view-mors-zone .hangman-panel{
 }
 
 
-/* 29.11.2026 — ramka postaci Morścielca zmniejszona o połowę */
+/* 29.11.2026 — ramka postaci Morścielca zmniejszona ponownie o połowę */
 html body.view-hangman .hangman-scene{
-  width:min(50%,380px)!important;
-  max-width:380px!important;
+  width:min(25%,190px)!important;
+  max-width:190px!important;
   height:auto!important;
   aspect-ratio:2048 / 1342!important;
   margin-left:auto!important;
   margin-right:auto!important;
 }
 @media(max-width:520px){
-  html body.view-hangman .hangman-scene{width:50%!important;max-width:50%!important}
+  html body.view-hangman .hangman-scene{width:25%!important;max-width:25%!important}
 }
